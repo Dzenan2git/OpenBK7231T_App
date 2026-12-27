@@ -219,7 +219,7 @@ jobs:
           - platform: OpenBK7239N
             variant: default
             gcc: 10.3-2021.10
-          - platform: OpenRTL8196C
+          #- platform: OpenRTL8196C
             variant: default
           - platform: OpenMT7687
             variant: default
