@@ -166,14 +166,12 @@ void SHT3X_Measurecmd() {
 	uint8_t buff[6];
 	unsigned int th, tl, hh, hl;
 
+	// GXHT40 / SHT40: 1-bajtna komanda 0xFD (high precision)
 	Soft_I2C_Start(&g_softI2C, SHT3X_I2C_ADDR);
-	// no clock stretching
-	Soft_I2C_WriteByte(&g_softI2C, 0x24);
-	// medium repeteability
-	Soft_I2C_WriteByte(&g_softI2C, 0x16);
+	Soft_I2C_WriteByte(&g_softI2C, 0xFD);
 	Soft_I2C_Stop(&g_softI2C);
 
-	rtos_delay_milliseconds(20);	//give the sensor time to do the conversion
+	rtos_delay_milliseconds(20);
 
 	Soft_I2C_Start(&g_softI2C, SHT3X_I2C_ADDR | 1);
 	Soft_I2C_ReadBytes(&g_softI2C, buff, 6);
@@ -184,8 +182,12 @@ void SHT3X_Measurecmd() {
 	hh = buff[3];
 	hl = buff[4];
 
-	g_temp = 175 * ((th * 256 + tl) / 65535.0) - 45.0;
-	g_humid = 100 * ((hh * 256 + hl) / 65535.0);
+	// GXHT40 / SHT40 formula za temperaturu i vlaznost
+	g_temp = 175.0f * ((th * 256.0f + tl) / 65535.0f) - 45.0f;
+	g_humid = 125.0f * ((hh * 256.0f + hl) / 65535.0f) - 6.0f;
+
+	if (g_humid > 100.0f) g_humid = 100.0f;
+	if (g_humid < 0.0f) g_humid = 0.0f;
 #endif
 
 	g_temp = (int)((g_temp + g_caltemp) * 10.0) / 10.0f;
